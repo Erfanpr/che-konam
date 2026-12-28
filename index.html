@@ -206,189 +206,6 @@
     <button id="plus" type="button" aria-label="افزودن کار">+</button>
     <button id="themeBtn" type="button" aria-label="تغییر تم"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></g><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></g></svg></button>
   </nav>
-<script>try{if(localStorage.getItem("chi-konam-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
-<style>
-
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
-  body{
-    --bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--fill:rgba(255,255,255,.05);
-    --fill2:rgba(255,255,255,.16);--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.42);
-    margin:0;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;
-    background:var(--bg);color:var(--fg);transition:background .45s ease,color .45s ease;
-    font-family:'Estedad',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
-    user-select:none;-webkit-user-select:none;
-  }
-  html.light body{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.28);--fill:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.12);--dim:rgba(0,0,0,.55);--faint:rgba(0,0,0,.42)}
-  button{font-family:inherit;color:var(--fg);background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}
-  button:focus-visible,input:focus-visible{outline:2px solid var(--dim);outline-offset:6px;border-radius:12px}
-  .hidden{display:none !important}
-  svg{display:block}
-
-  #dock{position:absolute;left:50%;transform:translateX(-50%);z-index:6;
-    bottom:calc(16px + env(safe-area-inset-bottom,0px));
-    display:flex;align-items:center;gap:4px;padding:6px;border-radius:99px;
-    background:var(--fill);border:1px solid var(--fill2);backdrop-filter:blur(18px)}
-  #dock button{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;opacity:.75;transition:opacity .25s ease,transform .2s ease,background .25s ease}
-  #dock button:active{opacity:1;transform:scale(.9);background:var(--fill2)}
-  #dock svg{width:20px;height:20px;stroke:var(--fg);fill:none;stroke-width:1.7;
-    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #dock #plus{width:44px;height:44px;font-size:28px;font-weight:300;line-height:1;color:var(--fg);opacity:.9}
-  #dock #plus:active{transform:scale(.9)}
-  body.is-empty #dock #plus{animation:pulse 2.2s ease-in-out infinite}
-  #listClock{font-weight:300;font-size:16px;color:var(--faint);margin:-14px 0 8px}
-  .setRow{display:flex;align-items:center;width:100%;text-align:start;font-weight:500;
-    font-size:18px;min-height:56px;padding:12px 4px;border-bottom:1px solid var(--fill2);color:var(--dim)}
-  .setRow .mark{width:28px;flex:none;color:var(--fg);opacity:0;font-size:18px}
-  .setRow.on{color:var(--fg)}
-  .setRow.on .mark{opacity:1}
-  #openSettings{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-start:16px;width:52px;height:52px;opacity:.45;display:flex;align-items:center;justify-content:center}
-  #openSettings svg{width:23px;height:23px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:24px 28px;touch-action:none}
-
-  #wheel{position:relative;width:100%;max-width:640px;height:46dvh;perspective:900px}
-  .slot{position:absolute;inset-inline:6px;top:50%;text-align:center;font-weight:800;
-    font-size:clamp(32px,9vw,56px);line-height:1.5;overflow-wrap:anywhere;pointer-events:none;
-    will-change:transform,opacity,filter}
-  .slot .t{display:block;font-weight:300;font-size:16px;color:var(--faint);line-height:1.4}
-  #empty{position:absolute;inset-inline:6px;top:50%;transform:translateY(-50%);text-align:center;
-    font-weight:800;font-size:clamp(32px,9vw,56px);line-height:1.5;opacity:.92}
-  body.focused .slot:not(.center){opacity:.07 !important;filter:blur(6px) !important}
-  #actionsSlot{min-height:84px;display:flex;align-items:flex-start;justify-content:center}
-  #actions{display:none;gap:14px;justify-content:center;margin-top:14px}
-  #actions.open{display:flex}
-  #actions button{width:60px;height:60px;border-radius:50%;border:1px solid var(--line);
-    background:var(--fill);display:flex;align-items:center;justify-content:center;
-    transition:background .18s ease,transform .18s ease}
-  #actions.open button{animation:pop .34s cubic-bezier(.22,1.7,.36,1) backwards}
-  #actions.open button:nth-child(2){animation-delay:.05s}
-  #actions.open button:nth-child(3){animation-delay:.1s}
-  @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.7)}to{opacity:1;transform:none}}
-  #actions button:active{transform:scale(.9);background:var(--fill2)}
-  #actions svg{width:26px;height:26px;stroke:var(--fg);fill:none;stroke-width:2;
-    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #actions .danger svg{stroke:var(--dim)}
-
-  #addForm{width:100%;max-width:640px;text-align:center;animation:enter .32s cubic-bezier(.22,1.25,.36,1)}
-  @keyframes enter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-  #addInput{width:100%;background:none;border:0;color:var(--fg);text-align:center;caret-color:var(--fg);
-    font-family:inherit;font-weight:800;font-size:clamp(30px,8.5vw,50px);line-height:1.6;padding:10px 4px;
-    user-select:text;-webkit-user-select:text}
-  #addInput::placeholder{color:var(--faint)}
-  #addInput:focus{outline:none}
-  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-  .chips button{font-weight:500;font-size:16px;min-height:48px;padding:10px 20px;border-radius:99px;
-    border:1px solid var(--line);background:var(--fill);color:var(--dim);
-    transition:background .18s ease,color .18s ease,transform .18s ease}
-  .chips button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-  .chips button:active{transform:scale(.93)}
-  #timeRow{margin-top:20px;display:flex;gap:10px;align-items:center;justify-content:center;
-    color:var(--faint);font-weight:300;font-size:16px}
-  #timeInput,#dateInput{background:var(--fill);border:1px solid var(--line);border-radius:99px;color:var(--fg);
-    font-family:inherit;font-size:15px;padding:7px 14px;min-height:42px;color-scheme:dark}
-  html.light #timeInput,html.light #dateInput{color-scheme:light}
-  .rowbtns{display:flex;gap:10px;justify-content:center;margin-top:32px;flex-wrap:wrap}
-  .rowbtns button{font-weight:500;font-size:17px;min-height:50px;padding:12px 26px;border-radius:99px;
-    border:1px solid var(--line);background:var(--fill)}
-  .rowbtns button:active{transform:scale(.93);background:var(--fill2)}
-  .rowbtns .quiet{border-color:transparent;background:none;color:var(--faint)}
-  .rowbtns .iconBtn{width:56px;height:56px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
-  .rowbtns .iconBtn svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  .rowbtns .quiet svg{stroke:var(--faint)}
-
-  .sheet{position:absolute;inset:0;background:var(--bg);z-index:8;overflow-y:auto;
-    padding:calc(24px + env(safe-area-inset-top,0px)) 26px calc(40px + env(safe-area-inset-bottom,0px));
-    clip-path:circle(150vmax at 12% 94%);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
-  .sheet .inner{width:100%;max-width:560px;margin:0 auto}
-  .sheet h2{font-weight:800;font-size:30px;margin:8px 0 26px}
-  .sheet h3{font-weight:500;font-size:17px;color:var(--dim);margin:30px 0 10px}
-  .sheet .close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;
-    width:52px;height:52px;font-size:26px;font-weight:300;color:var(--dim)}
-  .taskRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--fill2)}
-  .taskRow .txt{flex:1;font-weight:500;font-size:19px;line-height:1.6;overflow-wrap:anywhere}
-  .taskRow .when{font-weight:300;font-size:15px;color:var(--faint);white-space:nowrap}
-  .taskRow .del{width:44px;height:44px;font-size:20px;color:var(--faint);flex:none}
-  .emptyNote{color:var(--faint);font-weight:300;font-size:16px;padding:8px 2px}
-  .optRow{display:flex;gap:8px;flex-wrap:wrap}
-  .optRow button{font-weight:500;font-size:16px;min-height:48px;padding:10px 20px;border-radius:99px;
-    border:1px solid var(--line);background:var(--fill);color:var(--dim)}
-  .optRow button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-
-  @keyframes pulse{0%,100%{opacity:.32}50%{opacity:.8}}
-
-  #themeBtn svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;pointer-events:none}
-  #themeBtn .moon{transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
-  #themeBtn .sun{opacity:0;transform:rotate(-70deg) scale(.5);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
-  html.light #themeBtn .moon{opacity:0;transform:rotate(70deg) scale(.5)}
-  html.light #themeBtn .sun{opacity:1;transform:none}
-  #themeWave{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;
-    clip-path:circle(0 at var(--wx,90%) var(--wy,6%))}
-  #themeWave.go{animation:wave .68s cubic-bezier(.22,1,.36,1) forwards}
-  @keyframes wave{0%{opacity:1;clip-path:circle(0 at var(--wx,90%) var(--wy,6%))}72%{opacity:1}
-    100%{opacity:0;clip-path:circle(150vmax at var(--wx,90%) var(--wy,6%))}}
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
-</style>
-</head>
-<body>
-  <main id="stage">
-    <div id="wheel" aria-live="polite">
-      <div class="slot"></div><div class="slot"></div><div class="slot"></div>
-      <div class="slot"></div><div class="slot"></div>
-      <div id="empty" class="hidden">صف خالیه</div>
-    </div>
-    <div id="actionsSlot">
-      <div id="actions">
-        <button type="button" id="actDone" aria-label="انجام شد"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
-        <button type="button" id="actLater" aria-label="بعداً"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
-        <button type="button" id="actDelete" class="danger" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-    </div>
-    <form id="addForm" class="hidden" autocomplete="off">
-      <input id="addInput" type="text" placeholder="چی تو ذهنته؟" enterkeyhint="done" maxlength="120" aria-label="کار جدید" />
-      <div id="timeRow">
-        <input id="dateInput" type="date" aria-label="تاریخ (اختیاری)" />
-        <input id="timeInput" type="time" aria-label="زمان (اختیاری)" />
-      </div>
-      <div class="rowbtns">
-        <button type="submit" class="iconBtn" aria-label="بذارش تو صف"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></button>
-        <button type="button" class="iconBtn quiet" id="addCancel" aria-label="بی‌خیال"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-    </form>
-  </main>
-
-  <section id="listSheet" class="sheet hidden" aria-label="همه‌ی کارها">
-    <button class="close" data-close aria-label="بستن">✕</button>
-    <div class="inner"><h2>همه‌ی کارها</h2>
-    <button id="openSettings" type="button" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button><div id="listClock"></div><div id="listBody"></div>
-</div>
-  </section>
-  <section id="settingsSheet" class="sheet hidden" aria-label="تنظیمات">
-    <button class="close" data-close aria-label="بستن">✕</button>
-    <div class="inner"><h2>تنظیمات</h2>
-      <h3>فرمت تاریخ</h3>
-      <div id="dateOpts">
-        <button type="button" class="setRow" data-v="long"><span class="mark">✓</span>دوشنبه ۸ دی ۱۴۰۵</button>
-        <button type="button" class="setRow" data-v="num"><span class="mark">✓</span>۱۴۰۵/۱۰/۰۸</button>
-        <button type="button" class="setRow" data-v="numEn"><span class="mark">✓</span>08/10/1405</button>
-        <button type="button" class="setRow" data-v="off"><span class="mark">✓</span>خاموش</button>
-      </div>
-      <h3>ساعت</h3>
-      <div id="timeOpts">
-        <button type="button" class="setRow" data-v="24"><span class="mark">✓</span>۰۱:۲۲</button>
-        <button type="button" class="setRow" data-v="12"><span class="mark">✓</span>۱:۲۲ ق.ظ</button>
-        <button type="button" class="setRow" data-v="off"><span class="mark">✓</span>خاموش</button>
-      </div>
-    </div>
-  </section>
-
-  <div id="themeWave" aria-hidden="true"></div>
-  <button id="themeBtn" type="button" aria-label="تغییر تم"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></g><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></g></svg></button>
-  <button id="listBtn" class="corner" type="button" aria-label="همه‌ی کارها"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button>
-  <button id="plus" type="button" aria-label="افزودن کار">+</button>
-  <button id="settingsBtn" class="corner" type="button" aria-label="تنظیمات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
 <script>
 (function(){
   "use strict";
@@ -416,6 +233,13 @@
         .map(function(t){return{id:Date.now()+Math.random(),text:t,day:dayKey(0),time:""}});
     }catch(e){}
     save();
+  }
+  function dayNum(k){var p=String(k).split("-");return (+p[0])*10000+(+p[1])*100+(+p[2])}
+  var lastDay="";
+  function rollover(){
+    var today=dayKey(0),tn=dayNum(today),changed=false;
+    tasks.forEach(function(t){if(t.day&&dayNum(t.day)<tn){t.day=today;changed=true}});
+    lastDay=today;if(changed)save();return changed;
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify({tasks:tasks}))}catch(e){}}
   function saveSettings(){try{localStorage.setItem(SET,JSON.stringify(settings))}catch(e){}}
@@ -460,7 +284,9 @@
     emptyEl.classList.toggle("hidden",n>0);
     slots.forEach(function(el,i){
       if(!n){el.style.opacity="0";return}
-      var rel=i-2,idx=((Math.round(pos)+rel)%n+n)%n,d=rel+(Math.round(pos)-pos),a=Math.abs(d);
+      var rel=i-2,lo=-Math.floor((n-1)/2),hi=Math.ceil((n-1)/2);
+      if(rel<lo||rel>hi){el.style.opacity="0";el.innerHTML="";el.classList.remove("center");return}
+      var idx=((Math.round(pos)+rel)%n+n)%n,d=rel+(Math.round(pos)-pos),a=Math.abs(d);
       var t=list[idx];
       el.innerHTML="";
       el.appendChild(document.createTextNode(t.text));
@@ -562,7 +388,16 @@
       c.style.transition="";pos=Math.round(pos);render()},340);
   });
   $("actLater").addEventListener("click",function(){
-    actionsOpen=false;go(1);render();
+    if(busy)return;var t=currentTask(),list=todayTasks();actionsOpen=false;
+    if(!t||list.length<2){render();return}
+    busy=true;var c=slots[2];c.style.transition="opacity .3s ease,filter .3s ease";
+    c.style.opacity="0";c.style.filter="blur(6px)";
+    setTimeout(function(){
+      tasks=tasks.filter(function(x){return x.id!==t.id});tasks.push(t);save();
+      busy=false;c.style.transition="";
+      var n=list.length;pos=((Math.round(pos)%n)+n)%n;if(pos>=n-1)pos=0;
+      lastTick=Math.round(pos);render();
+    },320);
   });
 
   /* --- add --- */
@@ -653,8 +488,12 @@
     if(navigator.vibrate)navigator.vibrate(10);
   });
 
-  load();clock();setInterval(clock,20000);render();
+  load();rollover();clock();render();
+  setInterval(function(){clock();if(dayKey(0)!==lastDay&&rollover())render()},20000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)return;clock();if(rollover())render();});
 })();
 </script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>
