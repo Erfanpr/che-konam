@@ -58,8 +58,9 @@
   .slot.neighbor.below{transform:translateY(-4px) scale(.97)}
   #current{
     font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;padding:14px 6px;
-    position:relative;min-height:1.55em;
+    position:relative;min-height:1.55em;z-index:2;
   }
+  #current::before{content:"";position:absolute;inset:-34px 0;}
   #current .word{position:relative;display:inline-block}
   #current .word::after{
     content:"";position:absolute;inset-inline:0;top:54%;height:.09em;border-radius:99px;background:var(--fg);
