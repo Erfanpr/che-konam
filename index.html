@@ -60,7 +60,6 @@
     font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;padding:14px 6px;
     position:relative;min-height:1.55em;z-index:2;
   }
-  #current::before{content:"";position:absolute;inset:-34px 0;}
   #current .word{position:relative;display:inline-block}
   #current .word::after{
     content:"";position:absolute;inset-inline:0;top:54%;height:.09em;border-radius:99px;background:var(--fg);
@@ -276,25 +275,20 @@
     go(e.deltaY > 0 ? 1 : -1);
   }, {passive:false});
 
-  /* one pointer handler for swipe + tap, mouse and touch alike */
-  var pStart = null, pLastY = null, lastToggle = 0;
-  function toggleActions(){ var n=Date.now(); if(n-lastToggle<450) return; lastToggle=n; actionsOpen=!actionsOpen; render(); }
-  window.addEventListener("pointerdown", function(e){
-    pStart = {x:e.clientX, y:e.clientY, t:Date.now(), target:e.target}; pLastY = e.clientY;
+  /* touch swipe: one task per gesture */
+  var touchY = null;
+  window.addEventListener("touchstart", function(e){ touchY = e.touches[0].clientY; }, {passive:true});
+  window.addEventListener("touchend", function(e){
+    if(mode!=="view" || touchY===null) return;
+    var dy = touchY - e.changedTouches[0].clientY; touchY = null;
+    if(Math.abs(dy) > 42) go(dy > 0 ? 1 : -1);
   }, {passive:true});
-  window.addEventListener("pointerup", function(e){
-    if(mode!=="view" || !pStart) return;
-    var dy = pStart.y - e.clientY, dx = Math.abs(pStart.x - e.clientX);
-    var target = pStart.target; pStart = null;
-    if(Math.abs(dy) > 42 && Math.abs(dy) > dx){ go(dy > 0 ? 1 : -1); return; }
+
+  curEl.addEventListener("click", function(){
     if(busy) return;
-  }, {passive:true});
-  window.addEventListener("pointermove", function(e){ if(pStart) pLastY = e.clientY; }, {passive:true});
-  window.addEventListener("pointercancel", function(){
-    if(mode==="view" && pStart && pLastY!==null && Math.abs(pStart.y-pLastY) > 42) go(pStart.y-pLastY > 0 ? 1 : -1);
-    pStart = null;
-  }, {passive:true});
-  curEl.addEventListener("click", function(){ if(mode==="view" && !busy) toggleActions(); });
+    actionsOpen = !actionsOpen;
+    render();
+  });
   document.addEventListener("click", function(e){
     if(mode!=="view" || !actionsOpen) return;
     if(curEl.contains(e.target) || actionsEl.contains(e.target) || plusEl.contains(e.target)) return;
@@ -419,16 +413,6 @@
     setTimeout(function(){setTheme(light)},300);
     if(navigator.vibrate)navigator.vibrate(10);
   });
-  /* iPhone tick: a real tap on a native switch (Safari gives sites no vibration API) */
-  function attachHaptic(el){
-    if(!el||el.querySelector(".haptic"))return;
-    var l=document.createElement("label"); l.className="haptic"; l.setAttribute("aria-hidden","true");
-    var i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.tabIndex=-1;
-    l.appendChild(i); el.appendChild(l);
-    l.addEventListener("click",function(e){e.stopPropagation(); el.click();});
-  }
-  ["actDone","actLater","actDelete","plus","themeBtn"].forEach(function(id){attachHaptic($(id))});
-
   load();
   render();
 })();
