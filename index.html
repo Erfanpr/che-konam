@@ -284,7 +284,8 @@
     if(Math.abs(dy) > 42) go(dy > 0 ? 1 : -1);
   }, {passive:true});
 
-  curEl.addEventListener("click", function(){
+  curEl.addEventListener("click", function(e){
+    e.stopPropagation();
     if(busy) return;
     actionsOpen = !actionsOpen;
     render();
