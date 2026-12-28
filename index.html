@@ -276,9 +276,10 @@
   }, {passive:false});
 
   /* one pointer handler for swipe + tap, mouse and touch alike */
-  var pStart = null;
+  var pStart = null, pLastY = null, lastToggle = 0;
+  function toggleActions(){ var n=Date.now(); if(n-lastToggle<450) return; lastToggle=n; actionsOpen=!actionsOpen; render(); }
   window.addEventListener("pointerdown", function(e){
-    pStart = {x:e.clientX, y:e.clientY, t:Date.now(), target:e.target};
+    pStart = {x:e.clientX, y:e.clientY, t:Date.now(), target:e.target}; pLastY = e.clientY;
   }, {passive:true});
   window.addEventListener("pointerup", function(e){
     if(mode!=="view" || !pStart) return;
@@ -286,12 +287,18 @@
     var target = pStart.target; pStart = null;
     if(Math.abs(dy) > 42 && Math.abs(dy) > dx){ go(dy > 0 ? 1 : -1); return; }
     if(busy || Math.abs(dy) > 12 || dx > 12) return;
-    if(curEl.contains(target)){ actionsOpen = !actionsOpen; render(); return; }
+    if(curEl.contains(target)){ toggleActions(); return; }
     if(actionsOpen && !actionsEl.contains(target) && !plusEl.contains(target) &&
        !(target.closest && target.closest("#themeBtn"))){
       actionsOpen = false; render();
     }
   }, {passive:true});
+  window.addEventListener("pointermove", function(e){ if(pStart) pLastY = e.clientY; }, {passive:true});
+  window.addEventListener("pointercancel", function(){
+    if(mode==="view" && pStart && pLastY!==null && Math.abs(pStart.y-pLastY) > 42) go(pStart.y-pLastY > 0 ? 1 : -1);
+    pStart = null;
+  }, {passive:true});
+  curEl.addEventListener("click", function(){ if(mode==="view" && !busy) toggleActions(); });
   window.addEventListener("touchmove", function(e){
     if(mode==="view") e.preventDefault();
   }, {passive:false});
