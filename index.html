@@ -46,7 +46,7 @@
     transition:opacity .3s ease,transform .25s cubic-bezier(.22,1.4,.36,1)}
   #plus:active{opacity:1;transform:translateX(-50%) scale(.88)}
   body.is-empty #plus{animation:pulse 2.4s ease-in-out infinite}
-  #menuBtn{position:absolute;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:12px;
+  #menuBtn{position:absolute;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));left:12px;
     width:48px;height:48px;display:flex;align-items:center;justify-content:center;opacity:.32;transition:opacity .3s ease}
   #menuBtn:active{opacity:.9}
   #menuBtn svg,.iconBtn svg{width:22px;height:22px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -174,6 +174,40 @@
   .seg button{flex:1;min-height:44px;border-radius:12px;font-size:15px;font-weight:500;color:var(--dim);
     transition:background .2s ease,color .2s ease}
   .seg button.on{background:var(--fg);color:var(--bg)}
+
+  /* ---- drawer ---- */
+  #stage{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  body.drawerOpen #stage{transform:translateX(28px)}
+  #drawer{position:fixed;top:0;bottom:0;left:0;z-index:9;width:min(80vw,340px);display:flex;flex-direction:column;
+    background:var(--bg2);border-inline-start:1px solid var(--fill2);
+    transform:translateX(-102%);transition:transform .45s cubic-bezier(.22,1,.36,1);
+    padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(14px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
+  #drawer.open{transform:none}
+  #drawer.dragging,#stage.dragging{transition:none}
+  #drawer h2{font-weight:800;font-size:20px;margin:0 22px 14px}
+  .dBody{flex:1;overflow-y:auto;padding:0 14px;-webkit-overflow-scrolling:touch}
+  .accBtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 8px;font-size:16px;font-weight:500;text-align:start;border-radius:12px}
+  .accBtn:active{background:var(--fill)}
+  .accBtn svg{width:20px;height:20px;stroke:var(--dim);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .accBtn .lbl{flex:1}
+  .accBtn .cnt{font-size:13px;font-weight:300;color:var(--faint)}
+  .accBtn .chev{width:16px;height:16px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .accBtn[aria-expanded="true"] .chev{transform:rotate(-90deg)}
+  .acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1)}
+  .acc.open{grid-template-rows:1fr}
+  .acc>div{overflow:hidden;min-height:0}
+  .accIn{padding:0 6px 10px}
+  .accBtn.sub{padding:10px 8px;font-size:14px;color:var(--faint)}
+  .rowWrap{border-radius:0;margin:0}
+  .rowDel{border-radius:0;font-size:13px;padding-inline-end:16px}
+  .taskRow{padding:10px 6px;border:0;border-radius:0;border-bottom:1px solid var(--fill2);gap:10px;min-height:44px}
+  .taskRow .txt{font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  .taskRow .when{font-size:12px}
+  .taskRow.cur .txt::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fg);
+    margin-inline-end:8px;vertical-align:middle;opacity:.7}
+  .emptyNote{font-size:14px;padding:8px 6px}
+  .hint{font-size:12px;margin:10px 0 2px}
+  .accIn .seg button{min-height:40px;font-size:14px}
 </style>
 </head>
 <body>
@@ -212,25 +246,18 @@
   </main>
 
   <div id="scrim"></div>
-  <section id="menuSheet" class="sheet hidden" aria-label="منو">
-    <div class="sheetTop"><div class="grab"></div><div class="inner"><h2>چِ کنم؟</h2><div id="listClock"></div></div></div>
-    <div class="sheetBody"><div class="inner">
-      <button type="button" class="menuRow" id="openList"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>همه‌ی کارها</button>
-      <button type="button" class="menuRow" id="openSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>تنظیمات</button>
-    </div></div>
-  </section>
-  <section id="listSheet" class="sheet hidden" aria-label="همه‌ی کارها">
-    <div class="sheetTop"><div class="grab"></div><div class="inner"><h2>همه‌ی کارها</h2></div></div>
-    <div class="sheetBody"><div class="inner"><div id="listBody"></div>
-      <div class="hint">برای ویرایش روی کار بزن · برای حذف به چپ بکش</div></div></div>
-  </section>
-  <section id="settingsSheet" class="sheet hidden" aria-label="تنظیمات">
-    <div class="sheetTop"><div class="grab"></div><div class="inner"><h2>تنظیمات</h2></div></div>
-    <div class="sheetBody"><div class="inner">
-      <h3 style="margin-top:8px">تم</h3>
-      <div class="seg" id="themeSeg"><button type="button" data-v="dark">تیره</button><button type="button" data-v="light">روشن</button><button type="button" data-v="auto">خودکار</button></div>
-    </div></div>
-  </section>
+  <aside id="drawer" aria-label="منو" aria-hidden="true">
+    <h2>چِ کنم؟</h2><div id="listClock" class="hidden"></div>
+    <div class="dBody">
+      <button type="button" class="accBtn" data-acc="list" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="lbl">همه‌ی کارها</span><span class="cnt" id="listCount"></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="acc" id="acc-list"><div><div class="accIn"><div id="listBody"></div><div class="hint">تپ برای ویرایش · به چپ بکش برای حذف</div></div></div></div>
+      <button type="button" class="accBtn" data-acc="settings" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg><span class="lbl">تنظیمات</span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="acc" id="acc-settings"><div><div class="accIn">
+        <div class="cap" style="margin:4px 2px 8px">تم</div>
+        <div class="seg" id="themeSeg"><button type="button" data-v="dark">تیره</button><button type="button" data-v="light">روشن</button><button type="button" data-v="auto">خودکار</button></div>
+      </div></div></div>
+    </div>
+  </aside>
 
   <div id="themeWave" aria-hidden="true"></div>
   <button id="menuBtn" class="ctl" type="button" aria-label="منو"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 16h9"/></svg></button>
@@ -240,7 +267,7 @@
   "use strict";
   var KEY="chi-konam-v2", OLD="chi-konam-v1", SET="chi-konam-settings";
   var tasks=[], dayOffset=0, pos=0, mode="view", actionsOpen=false, busy=false;
-  var settings={date:"long",time:"off",theme:"dark"};
+  var settings={date:"off",time:"off",theme:"dark"};
   var $=function(id){return document.getElementById(id)};
   var stage=$("stage"),wheel=$("wheel"),slots=[].slice.call(wheel.querySelectorAll(".slot")),
       emptyEl=$("empty"),actionsEl=$("actions"),plusEl=$("plus"),
@@ -545,35 +572,54 @@
     });
   });
 
-  /* --- bottom sheets --- */
-  var scrim=$("scrim"),openSheetId=null;
-  function openSheet(id){
-    closeSheets(true);var el=$(id);el.classList.remove("hidden");void el.offsetWidth;
-    el.classList.add("open");scrim.classList.add("on");openSheetId=id;
-  }
-  function closeSheets(instant){
-    [].forEach.call(document.querySelectorAll(".sheet"),function(s){
-      if(!s.classList.contains("open"))return;
-      s.classList.remove("open");s.style.transform="";
-      if(instant)s.classList.add("hidden");
-      else setTimeout(function(){if(!s.classList.contains("open"))s.classList.add("hidden")},440)});
-    scrim.classList.remove("on");openSheetId=null;
-  }
+  /* --- drawer --- */
+  var scrim=$("scrim"),drawer=$("drawer"),openSheetId=null;
+  function dW(){return drawer.getBoundingClientRect().width||300}
+  function openDrawer(){renderList();markSegs();drawer.style.transform="";stage.style.transform="";
+    drawer.classList.add("open");scrim.classList.add("on");scrim.style.opacity="";document.body.classList.add("drawerOpen");
+    drawer.setAttribute("aria-hidden","false");openSheetId="drawer";actionsOpen=false;render()}
+  function closeSheets(){drawer.classList.remove("open");drawer.style.transform="";stage.style.transform="";
+    scrim.classList.remove("on");scrim.style.opacity="";document.body.classList.remove("drawerOpen");
+    drawer.setAttribute("aria-hidden","true");openSheetId=null}
   scrim.addEventListener("click",function(){closeSheets()});
-  [].forEach.call(document.querySelectorAll(".sheetTop"),function(top){
-    var sheet=top.parentNode,y0=null,dy=0;
-    top.addEventListener("pointerdown",function(e){y0=e.clientY;dy=0;sheet.classList.add("dragging");
-      try{top.setPointerCapture(e.pointerId)}catch(_){}});
-    top.addEventListener("pointermove",function(e){if(y0===null)return;dy=Math.max(0,e.clientY-y0);
-      sheet.style.transform="translateY("+dy+"px)"});
-    function end(){if(y0===null)return;y0=null;sheet.classList.remove("dragging");
-      if(dy>90)closeSheets();else sheet.style.transform=""}
-    top.addEventListener("pointerup",end);top.addEventListener("pointercancel",end);
-  });
+  // edge swipe to open, drag left to close
+  var eg=null;
+  window.addEventListener("pointerdown",function(e){
+    if(mode!=="view")return;
+    var open=drawer.classList.contains("open");
+    if(!open&&e.clientX<=24){eg={x:e.clientX,y:e.clientY,open:false,dx:0,dir:null};e.stopPropagation();return}
+    if(open&&!(e.target.closest&&e.target.closest(".rowWrap,.seg"))&&(drawer.contains(e.target)||e.target===scrim))
+      eg={x:e.clientX,y:e.clientY,open:true,dx:0,dir:null};
+  },true);
+  window.addEventListener("pointermove",function(e){
+    if(!eg)return;var mx=e.clientX-eg.x,my=e.clientY-eg.y;
+    if(!eg.dir){if(Math.abs(mx)>8||Math.abs(my)>8)eg.dir=Math.abs(mx)>Math.abs(my)?"x":"y";else return}
+    if(eg.dir!=="x"){if(!eg.open)eg=null;return}
+    var w=dW(),off=eg.open?Math.min(0,mx):Math.min(0,mx-w);off=Math.max(-w,off);
+    drawer.classList.add("dragging");stage.classList.add("dragging");
+    drawer.style.transform="translateX("+off+"px)";
+    var k=1+off/w;scrim.style.opacity=String(k);scrim.classList.add("on");
+    stage.style.transform="translateX("+(28*k)+"px)";
+  },true);
+  function egEnd(){
+    if(!eg)return;var g=eg;eg=null;drawer.classList.remove("dragging");stage.classList.remove("dragging");
+    if(g.dir!=="x"){return}
+    var m=drawer.style.transform.match(/-?[\d.]+/),off=m?+m[0]:0,w=dW();
+    if(off>-w*0.6)openDrawer();else closeSheets();
+  }
+  window.addEventListener("pointerup",egEnd,true);window.addEventListener("pointercancel",egEnd,true);
+  // accordions
+  var ACC="chi-konam-acc",accState={};try{accState=JSON.parse(localStorage.getItem(ACC)||"{}")}catch(_){}
+  function setAcc(name,open){var b=document.querySelector('.accBtn[data-acc="'+name+'"]'),p=$("acc-"+name);
+    if(!b||!p)return;b.setAttribute("aria-expanded",open?"true":"false");p.classList.toggle("open",open);
+    accState[name]=open;try{localStorage.setItem(ACC,JSON.stringify(accState))}catch(_){}}
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".accBtn[data-acc]");if(!b)return;
+    setAcc(b.dataset.acc,b.getAttribute("aria-expanded")!=="true")});
+  Object.keys(accState).forEach(function(k){if(accState[k])setAcc(k,true)});
 
   /* --- list --- */
   function whenText(t,showDay){
-    var bits=[];if(showDay)bits.push(jdf.format(dateOfKey(t.day)));if(t.time)bits.push(faNum(t.time));
+    var bits=[];if(showDay)bits.push(jsf.format(dateOfKey(t.day)));if(t.time)bits.push(faNum(t.time));
     return bits.join(" · ")}
   function makeRow(t,showDay){
     var wrap=document.createElement("div");wrap.className="rowWrap";
@@ -599,7 +645,7 @@
         wrap.style.height=wrap.offsetHeight+"px";void wrap.offsetWidth;
         wrap.classList.add("gone");wrap.style.height="0px";wrap.style.margin="0";
         tasks=tasks.filter(function(x){return x.id!==t.id});save();
-        pos=clampPos(Math.round(pos));render();
+        pos=clampPos(Math.round(pos));render();var lc=$("listCount");if(lc){var n=todayTasks().length;lc.textContent=n?faNum(n):""}
         setTimeout(function(){wrap.remove()},280);
       }else row.style.transform="";
     }
@@ -611,21 +657,27 @@
     var body=$("listBody");body.innerHTML="";
     var q=todayTasks(),later=tasks.filter(function(t){return !isVisible(t)})
       .sort(function(a,b){return dayNum(a.day)-dayNum(b.day)||timeSort(a.time).localeCompare(timeSort(b.time))});
-    var h=document.createElement("h3");h.textContent="تو صف";body.appendChild(h);
+    $("listCount").textContent=q.length?faNum(q.length):"";
+    var cur=currentTask();
     if(!q.length){var p=document.createElement("div");p.className="emptyNote";p.textContent="آزادی";body.appendChild(p)}
-    q.forEach(function(t){body.appendChild(makeRow(t,false))});
-    if(later.length){var h2=document.createElement("h3");h2.textContent="سر وقتش";body.appendChild(h2);
-      later.forEach(function(t){body.appendChild(makeRow(t,true))})}
+    q.forEach(function(t){var r=makeRow(t,false);if(cur&&t.id===cur.id)r.querySelector(".taskRow").classList.add("cur");body.appendChild(r)});
+    if(later.length){
+      var b=document.createElement("button");b.type="button";b.className="accBtn sub";b.dataset.acc="later";
+      b.setAttribute("aria-expanded",accState.later?"true":"false");
+      b.innerHTML='<span class="lbl">سر وقتش</span><span class="cnt">'+faNum(later.length)+'</span><svg class="chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+      var acc=document.createElement("div");acc.className="acc"+(accState.later?" open":"");acc.id="acc-later";
+      var inner=document.createElement("div");acc.appendChild(inner);
+      later.forEach(function(t){inner.appendChild(makeRow(t,true))});
+      body.appendChild(b);body.appendChild(acc);
+    }
   }
-  menuBtn.addEventListener("click",function(){clock();openSheet("menuSheet")});
-  $("openList").addEventListener("click",function(){renderList();openSheet("listSheet")});
+  menuBtn.addEventListener("click",function(){openDrawer()});
 
   /* --- settings --- */
   function markSegs(){
     [["themeSeg",settings.theme]].forEach(function(p){
       [].forEach.call($(p[0]).children,function(b){b.classList.toggle("on",b.dataset.v===p[1])})});
   }
-  $("openSettings").addEventListener("click",function(){clock();markSegs();openSheet("settingsSheet")});
 
   /* --- theme --- */
   var mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
