@@ -54,7 +54,7 @@
   #dock button:active{opacity:1;transform:scale(.9);background:var(--fill2)}
   #dock svg{width:25px;height:25px;stroke:var(--fg);fill:none;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #dock #plus{position:static;transform:none;width:56px;height:56px;font-size:36px;opacity:.9}
+  #dock #plus{width:56px;height:56px;font-size:36px;font-weight:300;line-height:1;color:var(--fg);opacity:.9}
   #dock #plus:active{transform:scale(.9)}
   body.is-empty #dock #plus{animation:pulse 2.2s ease-in-out infinite}
   #listClock{font-weight:300;font-size:16px;color:var(--faint);margin:-14px 0 8px}
@@ -132,27 +132,8 @@
     border:1px solid var(--line);background:var(--fill);color:var(--dim)}
   .optRow button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 
-  .corner{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-    width:60px;height:60px;opacity:.2;z-index:5;display:flex;align-items:center;justify-content:center;
-    transition:opacity .3s ease,transform .2s ease}
-  .corner:active{opacity:.8;transform:scale(.9)}
-  .corner svg{width:25px;height:25px;stroke:var(--fg);fill:none;stroke-width:1.7;
-    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #listBtn{inset-inline-start:16px}
-  #settingsBtn{inset-inline-end:16px}
-  #plus{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(10px + env(safe-area-inset-bottom,0px));width:68px;height:68px;z-index:5;
-    font-size:42px;font-weight:300;line-height:1;color:var(--fg);opacity:.18;
-    transition:opacity .3s ease,transform .2s ease}
-  #plus:active{opacity:.7;transform:translateX(-50%) scale(.9)}
-  body.is-empty #plus{opacity:.55;animation:pulse 2.2s ease-in-out infinite}
-  body.focused #plus{opacity:.04}
   @keyframes pulse{0%,100%{opacity:.32}50%{opacity:.8}}
 
-  #themeBtn{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:14px;
-    width:52px;height:52px;opacity:.38;z-index:6;display:flex;align-items:center;justify-content:center;
-    transition:opacity .3s ease,transform .35s cubic-bezier(.22,1.5,.36,1)}
-  #themeBtn:active{opacity:.9;transform:scale(.88) rotate(24deg)}
   #themeBtn svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;pointer-events:none}
   #themeBtn .moon{transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
   #themeBtn .sun{opacity:0;transform:rotate(-70deg) scale(.5);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
@@ -265,7 +246,7 @@
   #dock button:active{opacity:1;transform:scale(.9);background:var(--fill2)}
   #dock svg{width:25px;height:25px;stroke:var(--fg);fill:none;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #dock #plus{position:static;transform:none;width:56px;height:56px;font-size:36px;opacity:.9}
+  #dock #plus{width:56px;height:56px;font-size:36px;font-weight:300;line-height:1;color:var(--fg);opacity:.9}
   #dock #plus:active{transform:scale(.9)}
   body.is-empty #dock #plus{animation:pulse 2.2s ease-in-out infinite}
   #listClock{font-weight:300;font-size:16px;color:var(--faint);margin:-14px 0 8px}
@@ -343,27 +324,8 @@
     border:1px solid var(--line);background:var(--fill);color:var(--dim)}
   .optRow button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 
-  .corner{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-    width:60px;height:60px;opacity:.2;z-index:5;display:flex;align-items:center;justify-content:center;
-    transition:opacity .3s ease,transform .2s ease}
-  .corner:active{opacity:.8;transform:scale(.9)}
-  .corner svg{width:25px;height:25px;stroke:var(--fg);fill:none;stroke-width:1.7;
-    stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-  #listBtn{inset-inline-start:16px}
-  #settingsBtn{inset-inline-end:16px}
-  #plus{position:absolute;left:50%;transform:translateX(-50%);
-    bottom:calc(10px + env(safe-area-inset-bottom,0px));width:68px;height:68px;z-index:5;
-    font-size:42px;font-weight:300;line-height:1;color:var(--fg);opacity:.18;
-    transition:opacity .3s ease,transform .2s ease}
-  #plus:active{opacity:.7;transform:translateX(-50%) scale(.9)}
-  body.is-empty #plus{opacity:.55;animation:pulse 2.2s ease-in-out infinite}
-  body.focused #plus{opacity:.04}
   @keyframes pulse{0%,100%{opacity:.32}50%{opacity:.8}}
 
-  #themeBtn{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:14px;
-    width:52px;height:52px;opacity:.38;z-index:6;display:flex;align-items:center;justify-content:center;
-    transition:opacity .3s ease,transform .35s cubic-bezier(.22,1.5,.36,1)}
-  #themeBtn:active{opacity:.9;transform:scale(.88) rotate(24deg)}
   #themeBtn svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round;pointer-events:none}
   #themeBtn .moon{transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
   #themeBtn .sun{opacity:0;transform:rotate(-70deg) scale(.5);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
