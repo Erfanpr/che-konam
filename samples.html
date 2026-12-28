@@ -1,0 +1,78 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نمونه‌های اسکرول چِ کنم؟</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100dvh;background:#000;color:#fff;overflow:hidden;
+font-family:system-ui,Tahoma,sans-serif;user-select:none;-webkit-user-select:none}
+nav{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));inset-inline:12px;
+display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+nav button{font-family:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.06);
+border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:10px 16px;min-height:44px}
+nav button.on{background:#fff;color:#000}
+#stage{height:100%;display:flex;align-items:center;justify-content:center;touch-action:none}
+#list{position:relative;width:100%;max-width:640px;height:70dvh;perspective:900px}
+.item{position:absolute;inset-inline:20px;top:50%;text-align:center;font-weight:800;
+font-size:clamp(30px,8.5vw,52px);line-height:1.5;will-change:transform,opacity,filter;pointer-events:none}
+p{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:20px;
+text-align:center;color:rgba(255,255,255,.45);font-size:15px;margin:0}
+</style></head><body>
+<nav>
+<button data-s="drum" class="on">۱ چرخ استوانه‌ای</button>
+<button data-s="elastic">۲ لیست کشسان</button>
+<button data-s="fade">۳ محو و سرخوردن</button>
+<button data-s="cover">۴ کاورفلو</button>
+</nav>
+<main id="stage"><div id="list"></div></main>
+<p>با انگشت بکش بالا و پایین؛ هرکدوم باحال‌تر بود بگو</p>
+<script>
+"use strict";
+var tasks=["خرید نون","زنگ به ایمان","تمرین اکسل","پیاده‌روی","تمیزکردن اتاق","کتاب خوندن"];
+var list=document.getElementById("list"),stage=document.getElementById("stage");
+var els=tasks.map(function(t){var d=document.createElement("div");d.className="item";d.textContent=t;list.appendChild(d);return d});
+var pos=1,style="drum",drag=null,vel=0,lastT=0,anim=null;
+function clamp(v){return Math.max(0,Math.min(tasks.length-1,v))}
+function render(){
+  els.forEach(function(el,i){
+    var d=i-pos,a=Math.abs(d),y=d*118;
+    el.style.opacity=a>2.4?0:String(Math.max(.08,1-a*.42));
+    el.style.filter="blur("+Math.min(6,a*2.6)+"px)";
+    if(style==="drum"){
+      el.style.transform="translateY(calc(-50% + "+(Math.sin(d*.62)*150)+"px)) rotateX("+(-d*38)+"deg) scale("+(1-Math.min(.34,a*.16))+")";
+    }else if(style==="elastic"){
+      el.style.transform="translateY(calc(-50% + "+y+"px)) scale("+(1-Math.min(.3,a*.14))+")";
+      el.style.filter="none";el.style.opacity=a>2.4?0:String(Math.max(.14,1-a*.36));
+    }else if(style==="fade"){
+      el.style.transform="translateY(calc(-50% + "+(d*150)+"px)) scale("+(1-Math.min(.42,a*.22))+")";
+      el.style.opacity=a>1.4?0:String(Math.max(0,1-a*.62));
+    }else{
+      el.style.transform="translateY(calc(-50% + "+(d*104)+"px)) rotateX("+(-d*24)+"deg) translateZ("+(-a*130)+"px) scale("+(1-Math.min(.3,a*.13))+")";
+    }
+  });
+}
+function snap(){
+  var target=clamp(Math.round(pos+vel*.14)),start=pos,t0=performance.now();
+  cancelAnimationFrame(anim);
+  (function step(t){
+    var k=Math.min(1,(t-t0)/420),e=1-Math.pow(1-k,3);
+    pos=start+(target-start)*e;render();
+    if(k<1)anim=requestAnimationFrame(step);
+  })(t0);
+}
+stage.addEventListener("pointerdown",function(e){drag={y:e.clientY,pos:pos};vel=0;lastT=performance.now();cancelAnimationFrame(anim)});
+stage.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var now=performance.now(),next=clamp(drag.pos+(drag.y-e.clientY)/118);
+  vel=(next-pos)/Math.max(16,now-lastT)*16;pos=next;lastT=now;render();
+});
+function end(){if(drag){drag=null;snap()}}
+stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
+window.addEventListener("wheel",function(e){e.preventDefault();pos=clamp(pos+(e.deltaY>0?1:-1));vel=0;snap()},{passive:false});
+document.querySelectorAll("nav button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("nav button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");style=b.dataset.s;render();
+  });
+});
+render();
+</script></body></html>
