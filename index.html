@@ -275,20 +275,26 @@
     go(e.deltaY > 0 ? 1 : -1);
   }, {passive:false});
 
-  /* touch swipe */
-  var touchY = null, lastSwipe = 0;
-  window.addEventListener("touchstart", function(e){
-    touchY = e.touches[0].clientY;
+  /* one pointer handler for swipe + tap, mouse and touch alike */
+  var pStart = null;
+  window.addEventListener("pointerdown", function(e){
+    pStart = {x:e.clientX, y:e.clientY, t:Date.now(), target:e.target};
+  }, {passive:true});
+  window.addEventListener("pointerup", function(e){
+    if(mode!=="view" || !pStart) return;
+    var dy = pStart.y - e.clientY, dx = Math.abs(pStart.x - e.clientX);
+    var target = pStart.target; pStart = null;
+    if(Math.abs(dy) > 42 && Math.abs(dy) > dx){ go(dy > 0 ? 1 : -1); return; }
+    if(busy || Math.abs(dy) > 12 || dx > 12) return;
+    if(curEl.contains(target)){ actionsOpen = !actionsOpen; render(); return; }
+    if(actionsOpen && !actionsEl.contains(target) && !plusEl.contains(target) &&
+       !(target.closest && target.closest("#themeBtn"))){
+      actionsOpen = false; render();
+    }
   }, {passive:true});
   window.addEventListener("touchmove", function(e){
     if(mode==="view") e.preventDefault();
   }, {passive:false});
-  window.addEventListener("touchend", function(e){
-    if(mode!=="view" || touchY===null) return;
-    var dy = touchY - e.changedTouches[0].clientY;
-    touchY = null;
-    if(Math.abs(dy) > 42){ lastSwipe = Date.now(); go(dy > 0 ? 1 : -1); }
-  }, {passive:true});
 
   window.addEventListener("keydown", function(e){
     if(mode==="add"){
@@ -301,17 +307,6 @@
     else if(e.key==="Escape" && actionsOpen){ actionsOpen=false; render(); }
   });
 
-  curEl.addEventListener("click", function(){
-    if(busy || Date.now()-lastSwipe < 350) return;
-    actionsOpen = !actionsOpen;
-    render();
-  });
-  document.addEventListener("click", function(e){
-    if(mode!=="view" || !actionsOpen || Date.now()-lastSwipe < 350) return;
-    if(curEl.contains(e.target) || actionsEl.contains(e.target) || plusEl.contains(e.target)) return;
-    if(e.target.closest && e.target.closest("#themeBtn")) return;
-    actionsOpen = false; render();
-  });
   curEl.addEventListener("animationend", function(){
     curEl.classList.remove("enter-next","enter-prev","bump");
   });
