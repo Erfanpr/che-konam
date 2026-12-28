@@ -37,7 +37,7 @@
 
   #stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 28px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
-  #wheel{width:100%;max-width:640px;text-align:center;margin-top:78px;perspective:700px}
+  #wheel{width:100%;max-width:640px;text-align:center;margin-top:78px}
   /* ---- the wheel ---- */
   .slot{
     width:100%;max-width:640px;text-align:center;overflow-wrap:anywhere;
@@ -48,14 +48,14 @@
     font-weight:400;font-size:clamp(18px,4.8vw,25px);line-height:1.7;color:var(--fg);opacity:.34;
     min-height:1.7em;max-height:3.4em;overflow:hidden;pointer-events:none;
   }
-  .slot.neighbor{filter:blur(.4px)}
-  .slot.neighbor.above{transform:translateY(8px) rotateX(34deg) scale(.92);transform-origin:bottom}
+  .slot.neighbor{filter:none}
+  .slot.neighbor.above{transform:translateY(4px) scale(.97)}
   body.focused .slot.neighbor{opacity:.08;filter:blur(6px)}
-  body.focused .slot.neighbor.above{transform:translateY(-16px) rotateX(58deg) scale(.76)}
-  body.focused .slot.neighbor.below{transform:translateY(16px) rotateX(-58deg) scale(.76)}
+  body.focused .slot.neighbor.above{transform:translateY(-14px) scale(.92)}
+  body.focused .slot.neighbor.below{transform:translateY(14px) scale(.92)}
   body.focused #current{transform:scale(1.045)}
   body.focused #plus{opacity:.04}
-  .slot.neighbor.below{transform:translateY(-8px) rotateX(-34deg) scale(.92);transform-origin:top}
+  .slot.neighbor.below{transform:translateY(-4px) scale(.97)}
   #current{
     font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;padding:14px 6px;
     position:relative;min-height:1.55em;
@@ -73,8 +73,8 @@
   @keyframes bump{0%{transform:scale(1)}35%{transform:scale(.93)}100%{transform:scale(1)}}
   .enter-next{animation:enterNext .38s cubic-bezier(.22,1.25,.36,1)}
   .enter-prev{animation:enterPrev .38s cubic-bezier(.22,1.25,.36,1)}
-  @keyframes enterNext{from{opacity:0;transform:translateY(64px) rotateX(-48deg) scale(.8);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
-  @keyframes enterPrev{from{opacity:0;transform:translateY(-64px) rotateX(48deg) scale(.8);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes enterNext{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  @keyframes enterPrev{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
   #empty{font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;opacity:.92;text-align:center;width:100%}
   .hidden{display:none !important}
 
@@ -276,7 +276,7 @@
   }, {passive:false});
 
   /* touch swipe */
-  var touchY = null;
+  var touchY = null, lastSwipe = 0;
   window.addEventListener("touchstart", function(e){
     touchY = e.touches[0].clientY;
   }, {passive:true});
@@ -287,7 +287,7 @@
     if(mode!=="view" || touchY===null) return;
     var dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
-    if(Math.abs(dy) > 42) go(dy > 0 ? 1 : -1);
+    if(Math.abs(dy) > 42){ lastSwipe = Date.now(); go(dy > 0 ? 1 : -1); }
   }, {passive:true});
 
   window.addEventListener("keydown", function(e){
@@ -302,9 +302,18 @@
   });
 
   curEl.addEventListener("click", function(){
-    if(busy) return;
+    if(busy || Date.now()-lastSwipe < 350) return;
     actionsOpen = !actionsOpen;
     render();
+  });
+  document.addEventListener("click", function(e){
+    if(mode!=="view" || !actionsOpen || Date.now()-lastSwipe < 350) return;
+    if(curEl.contains(e.target) || actionsEl.contains(e.target) || plusEl.contains(e.target)) return;
+    if(e.target.closest && e.target.closest("#themeBtn")) return;
+    actionsOpen = false; render();
+  });
+  curEl.addEventListener("animationend", function(){
+    curEl.classList.remove("enter-next","enter-prev","bump");
   });
 
   function finishRemoval(animClass, delay, mutate){
