@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="dark light" />
+<script>try{if(localStorage.getItem("chi-konam-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 <meta name="theme-color" content="#000000" />
 <meta name="description" content="چِ کنم؟ یک پلنر مینیمال فارسی است؛ فقط یک کار جلو چشم، بقیه تو صف. بدون ساعت، بدون فشار." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,16 +26,18 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
-    margin:0;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;
+    --bg:#000;--fg:#fff;--line:rgba(255,255,255,.28);--fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.16);--dim:rgba(255,255,255,.55);--faint:rgba(255,255,255,.42);
+    margin:0;background:var(--bg);color:var(--fg);transition:background .45s ease,color .45s ease;overflow:hidden;overscroll-behavior:none;
     font-family:'Estedad',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
     position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;
   }
-  button{font-family:inherit;color:#fff;background:none;border:0;cursor:pointer;padding:0}
-  button:focus-visible,input:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:6px;border-radius:12px}
+  html.light body{--bg:#fff;--fg:#000;--line:rgba(0,0,0,.28);--fill:rgba(0,0,0,.05);--fill2:rgba(0,0,0,.12);--dim:rgba(0,0,0,.55);--faint:rgba(0,0,0,.42)}
+  button{font-family:inherit;color:var(--fg);background:none;border:0;cursor:pointer;padding:0}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--dim);outline-offset:6px;border-radius:12px}
 
   #stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 28px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
-  #wheel{width:100%;max-width:640px;text-align:center;margin-top:78px}
+  #wheel{width:100%;max-width:640px;text-align:center;margin-top:78px;perspective:700px}
   /* ---- the wheel ---- */
   .slot{
     width:100%;max-width:640px;text-align:center;overflow-wrap:anywhere;
@@ -42,18 +45,24 @@
     will-change:transform,opacity;
   }
   .slot.neighbor{
-    font-weight:300;font-size:clamp(17px,4.6vw,24px);line-height:1.7;color:#fff;opacity:.16;
+    font-weight:300;font-size:clamp(17px,4.6vw,24px);line-height:1.7;color:var(--fg);opacity:.14;
     min-height:1.7em;max-height:3.4em;overflow:hidden;pointer-events:none;
   }
-  .slot.neighbor.above{transform:translateY(6px) scale(.96)}
-  .slot.neighbor.below{transform:translateY(-6px) scale(.96)}
+  .slot.neighbor{filter:blur(1.5px)}
+  .slot.neighbor.above{transform:translateY(10px) rotateX(52deg) scale(.84);transform-origin:bottom}
+  body.focused .slot.neighbor{opacity:.04;filter:blur(7px)}
+  body.focused .slot.neighbor.above{transform:translateY(-16px) rotateX(58deg) scale(.76)}
+  body.focused .slot.neighbor.below{transform:translateY(16px) rotateX(-58deg) scale(.76)}
+  body.focused #current{transform:scale(1.045)}
+  body.focused #plus{opacity:.04}
+  .slot.neighbor.below{transform:translateY(-10px) rotateX(-52deg) scale(.84);transform-origin:top}
   #current{
     font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;padding:14px 6px;
     position:relative;min-height:1.55em;
   }
   #current .word{position:relative;display:inline-block}
   #current .word::after{
-    content:"";position:absolute;inset-inline:0;top:54%;height:.09em;border-radius:99px;background:#fff;
+    content:"";position:absolute;inset-inline:0;top:54%;height:.09em;border-radius:99px;background:var(--fg);
     transform:scaleX(0);transform-origin:right;transition:transform .34s ease;
   }
   #current.done .word::after{transform:scaleX(1)}
@@ -64,8 +73,8 @@
   @keyframes bump{0%{transform:scale(1)}35%{transform:scale(.93)}100%{transform:scale(1)}}
   .enter-next{animation:enterNext .38s cubic-bezier(.22,1.25,.36,1)}
   .enter-prev{animation:enterPrev .38s cubic-bezier(.22,1.25,.36,1)}
-  @keyframes enterNext{from{opacity:0;transform:translateY(52px) scale(.82)}to{opacity:1;transform:none}}
-  @keyframes enterPrev{from{opacity:0;transform:translateY(-52px) scale(.82)}to{opacity:1;transform:none}}
+  @keyframes enterNext{from{opacity:0;transform:translateY(64px) rotateX(-48deg) scale(.8);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes enterPrev{from{opacity:0;transform:translateY(-64px) rotateX(48deg) scale(.8);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
   #empty{font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;opacity:.92;text-align:center;width:100%}
   .hidden{display:none !important}
 
@@ -77,60 +86,74 @@
   #actions.open{display:flex}
   #actions button{
     font-weight:500;font-size:18px;min-height:52px;min-width:44px;padding:12px 22px;border-radius:99px;
-    border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);background:var(--fill);
     transition:background .18s ease,transform .18s ease;
   }
   #actions.open button{animation:pop .34s cubic-bezier(.22,1.7,.36,1) backwards}
   #actions.open button:nth-child(2){animation-delay:.05s}
   #actions.open button:nth-child(3){animation-delay:.1s}
   @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.7)}to{opacity:1;transform:none}}
-  #actions button:active{transform:scale(.93);background:rgba(255,255,255,.16)}
-  #actions .danger{color:rgba(255,255,255,.55)}
+  #actions button:active{transform:scale(.93);background:var(--fill2)}
+  #actions .danger{color:var(--dim)}
 
   /* ---- add ---- */
   #addForm{width:100%;max-width:640px;text-align:center;animation:enterNext .32s cubic-bezier(.22,1.25,.36,1)}
   #addInput{
-    width:100%;background:none;border:0;color:#fff;text-align:center;caret-color:#fff;
+    width:100%;background:none;border:0;color:var(--fg);text-align:center;caret-color:var(--fg);
     font-family:inherit;font-weight:800;font-size:clamp(30px,8.5vw,50px);line-height:1.6;padding:10px 4px;
     user-select:text;-webkit-user-select:text;
   }
-  #addInput::placeholder{color:rgba(255,255,255,.22)}
+  #addInput::placeholder{color:var(--faint)}
   #addInput:focus{outline:none}
   .rowbtns{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
   .rowbtns button{
     font-weight:500;font-size:17px;min-height:50px;padding:12px 26px;border-radius:99px;
-    border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);background:var(--fill);
     transition:background .18s ease,transform .18s ease;
   }
-  .rowbtns button:active{transform:scale(.93);background:rgba(255,255,255,.16)}
-  .rowbtns .quiet{border-color:transparent;background:none;color:rgba(255,255,255,.45)}
+  .rowbtns button:active{transform:scale(.93);background:var(--fill2)}
+  .rowbtns .quiet{border-color:transparent;background:none;color:var(--faint)}
 
   /* ---- duel ---- */
   #duel{width:100%;max-width:640px;text-align:center;animation:enterNext .34s cubic-bezier(.22,1.25,.36,1)}
-  #duel h2{font-weight:500;font-size:clamp(19px,5vw,24px);margin:0 0 34px;color:rgba(255,255,255,.75)}
+  #duel h2{font-weight:500;font-size:clamp(19px,5vw,24px);margin:0 0 34px;color:var(--dim)}
   .duel-opt{
     display:block;width:100%;font-weight:800;font-size:clamp(28px,8vw,46px);line-height:1.55;
     padding:16px 10px;min-height:56px;overflow-wrap:anywhere;border-radius:20px;
     transition:opacity .3s ease,transform .34s cubic-bezier(.22,1.5,.36,1),background .18s ease;
   }
-  .duel-opt:active{background:rgba(255,255,255,.07)}
+  .duel-opt:active{background:var(--fill)}
   .duel-opt.winner{transform:scale(1.07)}
   .duel-opt.loser{opacity:.12;transform:scale(.88)}
-  .or{font-weight:300;font-size:17px;color:rgba(255,255,255,.35);margin:10px 0}
-  #skip{margin-top:36px;font-weight:300;font-size:16px;color:rgba(255,255,255,.42);min-height:48px;padding:12px 24px}
-  #skip:active{color:#fff}
+  .or{font-weight:300;font-size:17px;color:var(--faint);margin:10px 0}
+  #skip{margin-top:36px;font-weight:300;font-size:16px;color:var(--faint);min-height:48px;padding:12px 24px}
+  #skip:active{color:var(--fg)}
 
   /* ---- the faint + ---- */
   #plus{
     position:absolute;left:50%;transform:translateX(-50%);
     bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:64px;height:64px;font-size:40px;font-weight:300;line-height:1;
-    color:#fff;opacity:.16;transition:opacity .3s ease,transform .2s ease;
+    color:var(--fg);opacity:.14;transition:opacity .3s ease,transform .2s ease;
   }
   #plus:active{opacity:.7;transform:translateX(-50%) scale(.9)}
   body.is-empty #plus{opacity:.55;animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.32}50%{opacity:.8}}
 
+  #themeBtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:18px;width:48px;height:48px;opacity:.38;transition:opacity .3s ease,transform .35s cubic-bezier(.22,1.5,.36,1);z-index:5}
+  #themeBtn:active{opacity:.9;transform:scale(.88) rotate(24deg)}
+  #themeBtn svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.7;stroke-linecap:round}
+  #themeBtn .moon{transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
+  #themeBtn .sun{opacity:0;transform:rotate(-70deg) scale(.5);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.4,.36,1);transform-origin:center}
+  html.light #themeBtn .moon{opacity:0;transform:rotate(70deg) scale(.5)}
+  html.light #themeBtn .sun{opacity:1;transform:none}
+  #themeWave{position:fixed;inset:0;pointer-events:none;z-index:4;clip-path:circle(0 at var(--wx,90%) var(--wy,6%));opacity:0}
+  #themeWave.go{animation:wave .68s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes wave{0%{opacity:1;clip-path:circle(0 at var(--wx,90%) var(--wy,6%))}72%{opacity:1}100%{opacity:0;clip-path:circle(150vmax at var(--wx,90%) var(--wy,6%))}}
+  .haptic{position:absolute;inset:0;cursor:pointer}
+  .haptic input{position:absolute;opacity:0;pointer-events:none}
+  #actions button,#plus{position:relative}
+  #plus{position:absolute}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
@@ -169,6 +192,8 @@
     </section>
   </main>
 
+  <div id="themeWave" aria-hidden="true"></div>
+  <button id="themeBtn" type="button" aria-label="تغییر تم"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="moon"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></g><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></g></svg></button>
   <button id="plus" type="button" aria-label="افزودن کار">+</button>
 
 <script>
@@ -215,6 +240,7 @@
     prevEl.style.visibility = prevEl.textContent ? "visible" : "hidden";
     nextEl.style.visibility = nextEl.textContent ? "visible" : "hidden";
     actionsEl.classList.toggle("open", has && actionsOpen);
+    document.body.classList.toggle("focused", has && actionsOpen);
     if(has){
       curEl.innerHTML = "";
       var span = document.createElement("span");
@@ -234,6 +260,7 @@
       return;
     }
     current = target; actionsOpen = false; save();
+    if(navigator.vibrate) navigator.vibrate(8);
     render(dir>0 ? "enter-next" : "enter-prev");
   }
 
@@ -364,6 +391,33 @@
   $("skip").addEventListener("click", function(){
     settleDuel(tasks.length, null, null);
   });
+
+  /* theme: black is home, light is the reverse */
+  var themeBtn=$("themeBtn"), wave=$("themeWave");
+  function setTheme(light){
+    document.documentElement.classList.toggle("light",light);
+    try{localStorage.setItem("chi-konam-theme",light?"light":"dark")}catch(e){}
+    var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute("content",light?"#ffffff":"#000000");
+  }
+  themeBtn.addEventListener("click",function(){
+    var light=!document.documentElement.classList.contains("light");
+    var r=themeBtn.getBoundingClientRect();
+    wave.style.setProperty("--wx",(r.left+r.width/2)+"px");
+    wave.style.setProperty("--wy",(r.top+r.height/2)+"px");
+    wave.style.background=light?"#fff":"#000";
+    wave.classList.remove("go"); void wave.offsetWidth; wave.classList.add("go");
+    setTimeout(function(){setTheme(light)},300);
+    if(navigator.vibrate)navigator.vibrate(10);
+  });
+  /* iPhone tick: a real tap on a native switch (Safari gives sites no vibration API) */
+  function attachHaptic(el){
+    if(!el||el.querySelector(".haptic"))return;
+    var l=document.createElement("label"); l.className="haptic"; l.setAttribute("aria-hidden","true");
+    var i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.tabIndex=-1;
+    l.appendChild(i); el.appendChild(l);
+    l.addEventListener("click",function(e){e.stopPropagation(); el.click();});
+  }
+  ["actDone","actLater","actDelete","plus","themeBtn"].forEach(function(id){attachHaptic($(id))});
 
   load();
   render();
