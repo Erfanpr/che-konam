@@ -300,9 +300,6 @@
     if(e.target.closest && e.target.closest("#themeBtn")) return;
     actionsOpen = false; render();
   });
-  window.addEventListener("touchmove", function(e){
-    if(mode==="view") e.preventDefault();
-  }, {passive:false});
 
   window.addEventListener("keydown", function(e){
     if(mode==="add"){
