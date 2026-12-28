@@ -420,7 +420,14 @@
   plusEl.addEventListener("click",function(){
     mode="add";actionsOpen=false;render();addInput.focus();
   });
-  function cancelAdd(){addInput.value="";timeInput.value="";dateInput.value="";mode="view";render()}
+  function resetViewport(){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
+  function cancelAdd(){addInput.blur();timeInput.blur();dateInput.blur();
+    addInput.value="";timeInput.value="";dateInput.value="";mode="view";render();
+    resetViewport();setTimeout(resetViewport,60);setTimeout(resetViewport,350)}
+  document.addEventListener("focusout",function(){setTimeout(function(){
+    var a=document.activeElement;if(!a||a===document.body)resetViewport()},50)});
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){
+    if(window.visualViewport.height>=window.innerHeight-1)resetViewport()});
   $("addCancel").addEventListener("click",cancelAdd);
   addForm.addEventListener("submit",function(e){
     e.preventDefault();
@@ -431,6 +438,7 @@
     tasks.push({id:Date.now()+Math.random(),text:text,day:day,time:timeInput.value||""});
     addInput.value="";timeInput.value="";dateInput.value="";addInput.blur();
     dayOffset=0;pos=0;lastTick=0;mode="view";save();render();
+    resetViewport();setTimeout(resetViewport,60);setTimeout(resetViewport,350);
   });
 
   /* --- sheets --- */
