@@ -170,9 +170,6 @@
   .rowWrap.gone{transition:height .25s ease,margin .25s ease,opacity .2s ease;opacity:0}
   .emptyNote{color:var(--faint);font-weight:300;font-size:15px;padding:6px 4px}
   .hint{color:var(--faint);font-weight:300;font-size:13px;text-align:center;margin:18px 0 4px}
-  #preview{text-align:center;font-weight:500;font-size:17px;padding:16px 12px;margin:6px 0 4px;
-    border-radius:18px;background:var(--fill);border:1px solid var(--fill2);min-height:56px}
-  #preview.off{color:var(--faint);font-weight:300}
   .seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--fill);border:1px solid var(--fill2)}
   .seg button{flex:1;min-height:44px;border-radius:12px;font-size:15px;font-weight:500;color:var(--dim);
     transition:background .2s ease,color .2s ease}
@@ -230,12 +227,7 @@
   <section id="settingsSheet" class="sheet hidden" aria-label="تنظیمات">
     <div class="sheetTop"><div class="grab"></div><div class="inner"><h2>تنظیمات</h2></div></div>
     <div class="sheetBody"><div class="inner">
-      <div id="preview"></div>
-      <h3>تاریخ</h3>
-      <div class="seg" id="dateSeg"><button type="button" data-v="long">کامل</button><button type="button" data-v="num">عددی</button><button type="button" data-v="off">خاموش</button></div>
-      <h3>ساعت</h3>
-      <div class="seg" id="timeSeg"><button type="button" data-v="24">۲۴ ساعته</button><button type="button" data-v="12">۱۲ ساعته</button><button type="button" data-v="off">خاموش</button></div>
-      <h3>تم</h3>
+      <h3 style="margin-top:8px">تم</h3>
       <div class="seg" id="themeSeg"><button type="button" data-v="dark">تیره</button><button type="button" data-v="light">روشن</button><button type="button" data-v="auto">خودکار</button></div>
     </div></div>
   </section>
@@ -248,7 +240,7 @@
   "use strict";
   var KEY="chi-konam-v2", OLD="chi-konam-v1", SET="chi-konam-settings";
   var tasks=[], dayOffset=0, pos=0, mode="view", actionsOpen=false, busy=false;
-  var settings={date:"long",time:"24",theme:"dark"};
+  var settings={date:"long",time:"off",theme:"dark"};
   var $=function(id){return document.getElementById(id)};
   var stage=$("stage"),wheel=$("wheel"),slots=[].slice.call(wheel.querySelectorAll(".slot")),
       emptyEl=$("empty"),actionsEl=$("actions"),plusEl=$("plus"),
@@ -261,7 +253,7 @@
   function todayTasks(){return tasks.filter(isVisible)}
   function load(){
     try{var s=JSON.parse(localStorage.getItem(SET)||"null");
-      if(s){settings.date=s.date==="numEn"?"num":(s.date||"long");settings.time=s.time||"24"}}catch(e){}
+      }catch(e){}
     try{settings.theme=localStorage.getItem("chi-konam-theme")||"dark"}catch(e){}
     try{var d=JSON.parse(localStorage.getItem(KEY)||"null");
       if(d&&Array.isArray(d.tasks)){tasks=d.tasks;return}}catch(e){}
@@ -317,7 +309,7 @@
         parts.push(faNum(h12+":"+mi)+" "+ap)}
     }
     var txt=parts.join(" · ");clockLine.textContent=txt;clockLine.classList.toggle("hidden",!txt);
-    var pv=$("preview");if(pv){pv.textContent=txt||"تاریخ و ساعت خاموشه";pv.classList.toggle("off",!txt)}
+
   }
 
   /* --- wheel --- */
@@ -630,14 +622,10 @@
 
   /* --- settings --- */
   function markSegs(){
-    [["dateSeg",settings.date],["timeSeg",settings.time],["themeSeg",settings.theme]].forEach(function(p){
+    [["themeSeg",settings.theme]].forEach(function(p){
       [].forEach.call($(p[0]).children,function(b){b.classList.toggle("on",b.dataset.v===p[1])})});
   }
   $("openSettings").addEventListener("click",function(){clock();markSegs();openSheet("settingsSheet")});
-  $("dateSeg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-    settings.date=b.dataset.v;saveSettings();markSegs();clock()});
-  $("timeSeg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-    settings.time=b.dataset.v;saveSettings();markSegs();clock()});
 
   /* --- theme --- */
   var mq=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
