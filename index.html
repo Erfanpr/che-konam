@@ -286,12 +286,7 @@
     var dy = pStart.y - e.clientY, dx = Math.abs(pStart.x - e.clientX);
     var target = pStart.target; pStart = null;
     if(Math.abs(dy) > 42 && Math.abs(dy) > dx){ go(dy > 0 ? 1 : -1); return; }
-    if(busy || Math.abs(dy) > 12 || dx > 12) return;
-    if(curEl.contains(target)){ toggleActions(); return; }
-    if(actionsOpen && !actionsEl.contains(target) && !plusEl.contains(target) &&
-       !(target.closest && target.closest("#themeBtn"))){
-      actionsOpen = false; render();
-    }
+    if(busy) return;
   }, {passive:true});
   window.addEventListener("pointermove", function(e){ if(pStart) pLastY = e.clientY; }, {passive:true});
   window.addEventListener("pointercancel", function(){
@@ -299,6 +294,12 @@
     pStart = null;
   }, {passive:true});
   curEl.addEventListener("click", function(){ if(mode==="view" && !busy) toggleActions(); });
+  document.addEventListener("click", function(e){
+    if(mode!=="view" || !actionsOpen) return;
+    if(curEl.contains(e.target) || actionsEl.contains(e.target) || plusEl.contains(e.target)) return;
+    if(e.target.closest && e.target.closest("#themeBtn")) return;
+    actionsOpen = false; render();
+  });
   window.addEventListener("touchmove", function(e){
     if(mode==="view") e.preventDefault();
   }, {passive:false});
