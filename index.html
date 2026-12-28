@@ -45,17 +45,17 @@
     will-change:transform,opacity;
   }
   .slot.neighbor{
-    font-weight:300;font-size:clamp(17px,4.6vw,24px);line-height:1.7;color:var(--fg);opacity:.14;
+    font-weight:400;font-size:clamp(18px,4.8vw,25px);line-height:1.7;color:var(--fg);opacity:.34;
     min-height:1.7em;max-height:3.4em;overflow:hidden;pointer-events:none;
   }
-  .slot.neighbor{filter:blur(1.5px)}
-  .slot.neighbor.above{transform:translateY(10px) rotateX(52deg) scale(.84);transform-origin:bottom}
-  body.focused .slot.neighbor{opacity:.04;filter:blur(7px)}
+  .slot.neighbor{filter:blur(.4px)}
+  .slot.neighbor.above{transform:translateY(8px) rotateX(34deg) scale(.92);transform-origin:bottom}
+  body.focused .slot.neighbor{opacity:.08;filter:blur(6px)}
   body.focused .slot.neighbor.above{transform:translateY(-16px) rotateX(58deg) scale(.76)}
   body.focused .slot.neighbor.below{transform:translateY(16px) rotateX(-58deg) scale(.76)}
   body.focused #current{transform:scale(1.045)}
   body.focused #plus{opacity:.04}
-  .slot.neighbor.below{transform:translateY(-10px) rotateX(-52deg) scale(.84);transform-origin:top}
+  .slot.neighbor.below{transform:translateY(-8px) rotateX(-34deg) scale(.92);transform-origin:top}
   #current{
     font-weight:800;font-size:clamp(34px,9.5vw,58px);line-height:1.55;padding:14px 6px;
     position:relative;min-height:1.55em;
