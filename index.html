@@ -271,6 +271,22 @@
   #plus{transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s ease}
   #plus:active{transform:translateX(-50%) scale(.86) rotate(90deg)}
   .slot.center.pressing{transition:transform .2s ease}
+
+  #doneGlow{background:none !important;width:200px;height:200px;margin:-100px 0 0 -100px;opacity:1 !important}
+  #doneGlow i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--fg);opacity:0;box-shadow:0 0 24px var(--fill2),inset 0 0 24px var(--fill2)}
+  #doneGlow.go{animation:none}
+  #doneGlow.go i{animation:ripple 1.1s cubic-bezier(.15,.7,.3,1) forwards}
+  #doneGlow.go i:nth-child(2){animation-delay:.16s}
+  @keyframes ripple{0%{opacity:.55;transform:scale(.25)}100%{opacity:0;transform:scale(2.8)}}
+  #breath{position:fixed;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;
+    background:radial-gradient(circle,var(--fill2) 0%,var(--fill) 45%,transparent 70%);transition:opacity .6s ease}
+  body.is-empty:not(.adding) #breath{opacity:1;animation:bloomIn 1.6s cubic-bezier(.2,.8,.3,1) both,breathe 8s ease-in-out 1.6s infinite}
+  @keyframes bloomIn{from{transform:scale(.15);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.45)}}
+  #recap{position:fixed;left:0;right:0;top:calc(22% + env(safe-area-inset-top,0px));text-align:center;font-size:15px;font-weight:300;color:var(--faint);
+    opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease;pointer-events:none;z-index:4}
+  #recap.on{opacity:1;transform:none}
+  #hapL{position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -305,7 +321,10 @@
   <div id="swL" class="sw" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="trk" cx="24" cy="24" r="20"/><circle class="prg" cx="24" cy="24" r="20"/><path class="ic" d="M16 24.5l5.5 5.5L32 19"/></svg></div>
   <div id="swR" class="sw" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="trk" cx="24" cy="24" r="20"/><circle class="prg" cx="24" cy="24" r="20"/><path class="ic" d="M17 18h14M21 18v-2.5h6V18M18.5 18l1 13h9l1-13"/></svg></div>
   <div id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastUndo" aria-label="برگردون"><svg viewBox="0 0 36 36"><circle class="tr" cx="18" cy="18" r="16"/><circle class="tp" cx="18" cy="18" r="16"/><path class="ua" d="M15 12.5l-3.5 3.5 3.5 3.5M11.5 16h8a4.5 4.5 0 0 1 0 9h-3"/></svg></button></div>
-  <div id="doneGlow" aria-hidden="true"></div>
+  <div id="doneGlow" aria-hidden="true"><i></i><i></i></div>
+  <div id="breath" aria-hidden="true"></div>
+  <div id="recap" aria-hidden="true"></div>
+  <label id="hapL" aria-hidden="true"><input type="checkbox" switch id="hapI" tabindex="-1" /></label>
   <div id="focusRing" aria-hidden="true"><svg viewBox="0 0 200 200"><circle class="fr" cx="100" cy="100" r="96"/><circle class="fp" cx="100" cy="100" r="96"/></svg></div>
   <div id="scrim"></div>
   <aside id="drawer" aria-label="منو" aria-hidden="true">
@@ -410,7 +429,7 @@
   }
 
   /* --- wheel --- */
-  var editing=null,grabSign=1,dust=0;
+  var editing=null,grabSign=1,dust=0,prevN=-1;
   function render(){
     if(editing)return;
     var list=todayTasks(),n=list.length;
@@ -418,7 +437,8 @@
     wheel.classList.toggle("hidden",mode!=="view");
     addForm.classList.toggle("hidden",mode!=="add");
     document.body.classList.toggle("adding",mode!=="view");
-    if(n===0&&mode==="view")startType();else stopType();
+    if(n===0&&mode==="view"){if(prevN>0)sfx("calm");startType()}else stopType();
+    prevN=mode==="view"?n:prevN;
     $("swipeHint").classList.toggle("hidden",!(n>0&&mode==="view"&&!hintSeen()));
     emptyEl.classList.toggle("hidden",n>0);
     slots.forEach(function(el,i){
@@ -470,6 +490,7 @@
       if(Math.abs(x-to)<.4&&Math.abs(v)<6){step(to);if(done)done();return}step(x);requestAnimationFrame(f)})(last)}
   stage.addEventListener("pointerdown",function(e){
     if(mode==="add"){if(!addForm.contains(e.target))cancelAdd();return}
+    if(document.body.classList.contains("focusMode"))return;
     if(editing){if(!editing.el.contains(e.target))editing.el.blur();return}
     if(mode!=="view"||busy)return;
     var r=wheel.getBoundingClientRect();grabSign=e.clientY<r.top+r.height/2?1:-1;
@@ -477,7 +498,7 @@
     cancelAnimationFrame(anim);
     unlockAudio();
     clearTimeout(lpT);lpT=setTimeout(function(){if(drag&&!drag.dir&&todayTasks().length&&!editing){drag.lp=true;moved=true;
-      if(navigator.vibrate)navigator.vibrate(10);slots[2].style.transform+=" scale(.96)"}},450);
+      haptic();slots[2].style.transform+=" scale(.96)"}},450);
   });
   function ring(px){var k=Math.min(1,Math.abs(px)/SW),l=$("swL"),r=$("swR");
     var el=px>0?l:r,ot=px>0?r:l;ot.classList.remove("on","full");
@@ -491,7 +512,7 @@
     if(drag.dir==="x"){if(!todayTasks().length)return;
       var now=performance.now();drag.vx=(dx-drag.lx)/Math.max(8,now-drag.lt);drag.lx=dx;drag.lt=now;
       var was=Math.abs(swipeX)>=SW;swipeX=dx;var full=Math.abs(dx)>=SW;
-      if(full&&!was&&navigator.vibrate)navigator.vibrate(8);
+      if(full&&!was)haptic();
       ring(dx);render();return}
     pos=rubber(drag.pos+dy/118);
     var t=performance.now();
@@ -522,7 +543,7 @@
     if(mode!=="view"||busy||moved)return;
     if(!todayTasks().length){openForm(null);return}
     var now=Date.now(),dbl=now-lastTap<320;lastTap=now;
-    if(document.body.classList.contains("focusMode")){if(dbl)toggleFocus(false);return}
+    if(document.body.classList.contains("focusMode"))return;
     if(dbl&&!editing){lastTap=0;toggleFocus(true)}
   });
   function startInline(){
@@ -541,7 +562,11 @@
     if(!ed.cancel&&txt&&txt!==ed.orig){ed.t.text=txt;save()}
     render();settle();
   }
-  var focusT=null;
+  var focusT=null,fTap=0;
+  window.addEventListener("pointerdown",function(e){
+    if(!document.body.classList.contains("focusMode"))return;
+    var now=Date.now();if(now-fTap<320){fTap=0;toggleFocus(false)}else fTap=now;
+  },true);
   function toggleFocus(on){
     var fr=$("focusRing");document.body.classList.toggle("focusMode",on);clearTimeout(focusT);
     fr.classList.remove("run");
@@ -576,8 +601,10 @@
     else if(k==="undo"){tone(700,1050,0,.06,"sine",.03)}
     else if(k==="focus"){tone(660,0,0,.35,"sine",.02)}
     else if(k==="focusEnd"){tone(550,0,0,.35,"sine",.02)}
+    else if(k==="calm"){tone(440,0,0,.9,"sine",.016);tone(660,0,.12,.9,"sine",.012)}
     else tone(1100,0,0,.035,"sine",.028)}catch(_){}}
   function playTick(){sfx("tick")}
+  function haptic(){try{if(navigator.vibrate)navigator.vibrate(10);$("hapL").click()}catch(_){}}
   /* --- finish a swipe --- */
   var undoInfo=null,toastT=null;
   function finishSwipe(kind,x){
@@ -585,7 +612,7 @@
     busy=true;try{localStorage.setItem("chi-konam-hint","1")}catch(_){}
     var dir=x>0?1:-1,start=swipeX,t0=performance.now(),D=kind==="done"?300:460;
     if(kind==="done"){var w=$("doneGlow"),wr=wheel.getBoundingClientRect();w.style.top=(wr.top+wr.height/2)+"px";
-      w.classList.remove("go");void w.offsetWidth;w.classList.add("go");sfx("done")}
+      w.classList.remove("go");void w.offsetWidth;w.classList.add("go");sfx("done");haptic()}
     else{sfx("delete");dustWords(slots[2]);dust=1;render()}
     (function fly(tm){var k=Math.min(1,(tm-t0)/D),e=k*k;
       if(kind==="done"){swipeX=start+(dir*window.innerWidth*0.9-start)*e;render()}
@@ -654,7 +681,7 @@
 
   var wheelLock=0;
   window.addEventListener("wheel",function(e){
-    if(mode!=="view")return;e.preventDefault();
+    if(mode!=="view")return;e.preventDefault();if(document.body.classList.contains("focusMode"))return;
     var n=Date.now();if(n-wheelLock<380||Math.abs(e.deltaY)<4)return;
     wheelLock=n;go(e.deltaY>0?1:-1);
   },{passive:false});
@@ -662,7 +689,7 @@
     if(e.key==="Escape"&&openSheetId){closeSheets();return}
     if(e.key==="Escape"&&document.body.classList.contains("focusMode")){toggleFocus(false);return}
     if(mode==="add"){if(e.key==="Escape")cancelAdd();return}
-    if(mode!=="view")return;
+    if(mode!=="view"||document.body.classList.contains("focusMode"))return;
     if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();go(1)}
     else if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();go(-1)}
   });
@@ -938,7 +965,14 @@
   if(mq){var onMq=function(){if(settings.theme==="auto")applyTheme(null)};
     if(mq.addEventListener)mq.addEventListener("change",onMq);else if(mq.addListener)mq.addListener(onMq)}
 
-  load();loadHistory();saveHistory();rollover();applyTheme(null);resetForm();clock();render();
+  function recap(){
+    var h=new Date().getHours(),n=doneToday(),k="chi-konam-recap";if(!(h>=20||h<4)||n<1)return;
+    try{if(localStorage.getItem(k)===dayKey(0))return;localStorage.setItem(k,dayKey(0))}catch(_){}
+    var el=$("recap");el.textContent="امروز "+faNum(n)+" تا کار تموم کردی";
+    setTimeout(function(){el.classList.add("on")},400);setTimeout(function(){el.classList.remove("on")},3600);
+  }
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)recap()});
+  load();loadHistory();saveHistory();rollover();applyTheme(null);resetForm();clock();render();recap();
   setInterval(function(){clock();if(dayKey(0)!==lastDay&&rollover())render()},20000);
   document.addEventListener("visibilitychange",function(){
     if(document.hidden)return;clock();if(rollover())render();});
